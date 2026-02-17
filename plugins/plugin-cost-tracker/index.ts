@@ -174,7 +174,7 @@ const plugin = {
           properties: {},
           required: [],
         },
-        execute(_id: string, _params: Record<string, unknown>) {
+        async execute(_id: string, _params: Record<string, unknown>) {
           const db = getDb();
           const date = new Date().toISOString().slice(0, 10);
 
@@ -227,7 +227,7 @@ const plugin = {
           },
           required: [],
         },
-        execute(_id: string, params: Record<string, unknown>) {
+        async execute(_id: string, params: Record<string, unknown>) {
           const db = getDb();
           const month =
             typeof params.month === "string"
@@ -281,7 +281,7 @@ const plugin = {
           },
           required: ["projectName"],
         },
-        execute(_id: string, params: Record<string, unknown>) {
+        async execute(_id: string, params: Record<string, unknown>) {
           const db = getDb();
           const project = params.projectName as string;
           const days = typeof params.days === "number" ? params.days : 30;
