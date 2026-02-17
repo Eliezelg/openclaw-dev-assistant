@@ -1,0 +1,16 @@
+{
+  "id": "project-state",
+  "name": "Project State Manager",
+  "description": "CRUD pour project-state.json — liste, lit et écrit l'état des projets dans /workspaces/",
+  "version": "1.0.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "workspacesDir": {
+        "type": "string",
+        "description": "Répertoire racine des workspaces projets (défaut: /workspaces)"
+      }
+    }
+  }
+}

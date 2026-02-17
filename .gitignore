@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.json5
+!config/*.json5.template
+.env
+.env.*
+!.env.example
+*.db
+metrics/
+logs/
+backups/
+checkpoints/
+.openclaw/
+openclaw/

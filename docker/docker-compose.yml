@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.yml — Phase 2 : sessions Claude Code parallèles isolées
+#
+# Usage :
+#   docker compose build           # Build l'image worker
+#   docker compose up -d gateway   # Lancer uniquement le gateway OpenClaw
+#
+# Les workers Claude Code sont lancés dynamiquement par dev-runner (pas via compose)
+# pour chaque session, avec bind mount du workspace projet.
+# ─────────────────────────────────────────────────────────────────────────────
+name: openclaw-dev-assistant
+
+services:
+  # ── Gateway OpenClaw ────────────────────────────────────────────────────
+  # Optionnel : si tu préfères lancer OpenClaw via Docker plutôt que directement
+  # En Phase 1, OpenClaw est lancé directement (systemd daemon)
+  gateway:
+    image: ghcr.io/openclaw/openclaw:latest
+    container_name: openclaw-gateway
+    restart: unless-stopped
+    volumes:
+      - openclaw-config:/root/.openclaw
+      - /workspaces:/workspaces:rw
+      - /home/openclaw/metrics:/metrics:rw
+      - /home/openclaw/logs:/logs:rw
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    ports:
+      - "127.0.0.1:18789:18789"   # Exposé uniquement en loopback
+    networks:
+      - openclaw-internal
+
+  # ── Worker Claude Code (Phase 2) ─────────────────────────────────────────
+  # Utilisé comme template — le dev-runner lance des workers éphémères
+  # avec docker run --rm, pas via compose directement
+  worker:
+    build:
+      context: ./claude-code-worker
+      dockerfile: Dockerfile
+    image: claude-code-worker:latest
+    # Les workers sont lancés à la demande par dev-runner :
+    # docker run --rm -it \
+    #   --cpus=2 --memory=3g \
+    #   -v /workspaces/<projet>:/workspace \
+    #   -e ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY \
+    #   --network openclaw-dev-assistant_claude-worker-net \
+    #   claude-code-worker \
+    #   claude "<instruction>" --dangerously-skip-permissions
+    profiles:
+      - build-only   # Ne pas démarrer automatiquement via compose up
+    networks:
+      - claude-worker-net
+
+# ── Réseau isolé pour les workers ───────────────────────────────────────────
+networks:
+  openclaw-internal:
+    driver: bridge
+  claude-worker-net:
+    driver: bridge
+    # TODO Phase 2 : ajouter des règles iptables pour whitelist npm, GitHub, Vercel, Railway
+
+# ── Volumes persistants ─────────────────────────────────────────────────────
+volumes:
+  openclaw-config:
+    driver: local

@@ -1,0 +1,33 @@
+{
+  "id": "cost-tracker",
+  "name": "Cost Tracker",
+  "description": "Suivi des coûts API Anthropic par projet — tokens, dollars, alertes",
+  "version": "1.0.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "alertThreshold": {
+        "type": "number",
+        "description": "Seuil d'alerte en dollars (défaut: 10). Envoie une notification quand dépassé."
+      },
+      "dbPath": {
+        "type": "string",
+        "description": "Chemin vers la base SQLite (défaut: /home/openclaw/metrics/costs.db)"
+      },
+      "pricing": {
+        "type": "object",
+        "description": "Tarifs en $ par million de tokens. Défaut: tarifs Anthropic actuels.",
+        "additionalProperties": false,
+        "properties": {
+          "haiku-input": { "type": "number" },
+          "haiku-output": { "type": "number" },
+          "sonnet-input": { "type": "number" },
+          "sonnet-output": { "type": "number" },
+          "opus-input": { "type": "number" },
+          "opus-output": { "type": "number" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@dev-assistant/plugin-cost-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenClaw plugin — Token cost tracking + alertes",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsup index.ts --format esm --dts --out-dir dist",
+    "dev": "tsup index.ts --format esm --dts --out-dir dist --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.1.0"
+  }
+}

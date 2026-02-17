@@ -1,0 +1,25 @@
+{
+  "name": "@dev-assistant/plugin-project-state",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenClaw plugin — CRUD project-state.json",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsup index.ts --format esm --dts --out-dir dist",
+    "dev": "tsup index.ts --format esm --dts --out-dir dist --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.1.0"
+  }
+}

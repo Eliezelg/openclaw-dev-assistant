@@ -1,0 +1,148 @@
+// OpenClaw Dev Assistant — Config Template
+// Copier vers ~/.openclaw/config.json5 et remplir les valeurs marquées <À_REMPLIR>
+// Documentation : https://openclaw.ai/docs/configuration
+{
+  // ── Gateway ──────────────────────────────────────────────────────────────
+  gateway: {
+    bind: "loopback",  // sécurité : exposé uniquement en local
+    port: 18789,
+    auth: {
+      mode: "token",   // "token" | "password" | "none"
+    },
+    controlUi: {
+      enabled: true,   // Dashboard web sur http://localhost:18789
+    },
+  },
+
+  // ── Agent principal ───────────────────────────────────────────────────────
+  agents: {
+    defaults: {
+      model: {
+        // Coordinateur : Haiku pour le routing (rapide, économique)
+        primary: "anthropic/claude-haiku-4-5-20251001",
+      },
+      workspace: "/workspaces",
+    },
+  },
+
+  // ── Auth — Multi-profils Haiku / Sonnet / Opus ────────────────────────────
+  auth: {
+    // La clé API Anthropic est lue depuis la variable d'environnement ANTHROPIC_API_KEY
+    // Définir dans /etc/environment ou ~/.bashrc sur le VPS :
+    //   export ANTHROPIC_API_KEY="sk-ant-..."
+  },
+
+  // ── Variables d'environnement shell ──────────────────────────────────────
+  env: {
+    shellEnv: true,   // Hérite des variables d'environnement du shell (ANTHROPIC_API_KEY, etc.)
+    vars: {
+      WORKSPACES_DIR: "/workspaces",
+      METRICS_DIR: "/home/openclaw/metrics",
+    },
+  },
+
+  // ── Canaux : WhatsApp (principal) + Telegram (fallback) ──────────────────
+  channels: {
+    whatsapp: {
+      // Connexion via QR code ou pairing code au premier lancement
+      // openclaw gateway → scanner le QR ou entrer le code de pairing
+      dmPolicy: "pairing",  // sécurité : code d'approbation pour nouveaux contacts
+      allowFrom: [
+        // <À_REMPLIR> : Ton numéro WhatsApp (format international sans +)
+        // Exemple : "33612345678@s.whatsapp.net"
+        "<TON_NUMERO>@s.whatsapp.net",
+      ],
+    },
+    telegram: {
+      // <À_REMPLIR> : Token du bot Telegram (créer via @BotFather)
+      // Utilisé comme fallback si WhatsApp se déconnecte
+      token: "<TON_BOT_TOKEN_TELEGRAM>",
+      dmPolicy: "pairing",
+      allowFrom: [
+        // <À_REMPLIR> : Ton username Telegram ou chat_id
+        "@<TON_USERNAME_TELEGRAM>",
+      ],
+    },
+  },
+
+  // ── Plugins custom ────────────────────────────────────────────────────────
+  plugins: {
+    entries: {
+      // Plugin project-state : CRUD project-state.json
+      // Path vers le dist/ compilé du plugin
+      "project-state": {
+        enabled: true,
+        // <À_REMPLIR> : chemin vers le plugin sur le VPS après git clone + pnpm build
+        // Exemple : "/home/openclaw/openclaw-dev-assistant/plugins/plugin-project-state/dist/index.js"
+        path: "<CHEMIN_REPO>/plugins/plugin-project-state/dist/index.js",
+        config: {
+          workspacesDir: "/workspaces",
+        },
+      },
+      // Plugin cost-tracker : suivi tokens + coûts + alertes
+      "cost-tracker": {
+        enabled: true,
+        path: "<CHEMIN_REPO>/plugins/plugin-cost-tracker/dist/index.js",
+        config: {
+          alertThreshold: 10,   // Alerte si > $10 dépensés dans la journée
+          dbPath: "/home/openclaw/metrics/costs.db",
+          // Tarifs Anthropic en $ par million de tokens (optionnel — défauts intégrés)
+          // pricing: {
+          //   "haiku-input": 0.8,
+          //   "haiku-output": 4.0,
+          //   "sonnet-input": 3.0,
+          //   "sonnet-output": 15.0,
+          //   "opus-input": 15.0,
+          //   "opus-output": 75.0,
+          // },
+        },
+      },
+    },
+  },
+
+  // ── Mémoire : vecteurs locaux (Ollama + all-MiniLM-L6-v2) ────────────────
+  memory: {
+    plugin: "memory-lancedb",  // ou "memory-core" pour démarrer simple (fichiers)
+  },
+
+  // ── Sessions ──────────────────────────────────────────────────────────────
+  session: {
+    // Pruning du context window pour éviter de saturer
+    pruneThreshold: 0.85,  // à 85% du context window → compacte
+  },
+
+  // ── Cron : health checks et backups ───────────────────────────────────────
+  cron: {
+    jobs: [
+      {
+        // Health check toutes les 5 minutes
+        schedule: "*/5 * * * *",
+        task: "Vérifier que tout va bien : espace disque (alerte si < 5 Go libre), connexion WhatsApp, et les services deployés des projets actifs. Envoyer une alerte WhatsApp seulement si un problème est détecté.",
+      },
+      {
+        // Backup quotidien des workspaces vers Cloudflare R2 à 3h du matin
+        schedule: "0 3 * * *",
+        task: "Faire un backup compressé de /workspaces/ vers Cloudflare R2. Commande : bash command:\"tar czf /tmp/workspaces-$(date +%Y%m%d).tar.gz /workspaces/ && rclone copy /tmp/workspaces-$(date +%Y%m%d).tar.gz r2:openclaw-backups/ && rm /tmp/workspaces-$(date +%Y%m%d).tar.gz\"",
+      },
+    ],
+  },
+
+  // ── Skills — workspace skills à charger ────────────────────────────────────
+  skills: {
+    // Les skills sont liés via scripts/link-skills.sh vers ~/.openclaw/workspace/skills/
+    // Pas besoin de les lister ici si le lien symbolique est en place.
+    // Pour les charger depuis un chemin custom :
+    // dirs: ["<CHEMIN_REPO>/skills"],
+  },
+
+  // ── Logging ───────────────────────────────────────────────────────────────
+  logging: {
+    level: "info",  // "debug" | "info" | "warn" | "error"
+  },
+
+  // ── Updates ───────────────────────────────────────────────────────────────
+  update: {
+    channel: "stable",
+    checkOnStart: true,
+  },
+}
