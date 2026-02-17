@@ -123,6 +123,7 @@ const plugin = {
                   text: `Aucun projet trouvé dans ${workspacesDir}. Utiliser /project import <url> pour importer un projet.`,
                 },
               ],
+              details: { status: "completed" },
             };
           }
 
@@ -138,6 +139,7 @@ const plugin = {
 
           return {
             content: [{ type: "text", text: JSON.stringify(summary, null, 2) }],
+            details: { status: "completed" },
           };
         },
       }),
@@ -175,11 +177,13 @@ const plugin = {
                   text: `Projet "${projectName}" introuvable dans ${workspacesDir}.`,
                 },
               ],
+              details: { status: "completed" },
             };
           }
 
           return {
             content: [{ type: "text", text: JSON.stringify(state, null, 2) }],
+            details: { status: "completed" },
           };
         },
       }),
@@ -246,6 +250,7 @@ const plugin = {
                 text: `✅ project-state.json mis à jour pour "${projectName}".`,
               },
             ],
+            details: { status: "completed" },
           };
         },
       }),

@@ -205,6 +205,7 @@ const plugin = {
 
           return {
             content: [{ type: "text", text: lines.join("\n") || "Aucune session aujourd'hui." }],
+            details: { status: "completed" },
           };
         },
       }),
@@ -261,6 +262,7 @@ const plugin = {
 
           return {
             content: [{ type: "text", text: lines.join("\n") || "Aucune session ce mois." }],
+            details: { status: "completed" },
           };
         },
       }),
@@ -323,6 +325,7 @@ const plugin = {
                 text: lines.join("\n") || `Aucune session pour "${project}" sur ${days} jours.`,
               },
             ],
+            details: { status: "completed" },
           };
         },
       }),
